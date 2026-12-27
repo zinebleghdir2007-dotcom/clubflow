@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClubFlow — بوابة النادي</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='6' x2='58' y2='58' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%230f172a' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M41 21.5A14 14 0 1 0 41 42.5' fill='none' stroke='url(%23g)' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M31 24L44 32L31 40V24Z' fill='%2338bdf8'/%3E%3Ccircle cx='46' cy='18' r='3.5' fill='%234ade80'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #070d1a;
+      --panel: #0f172a;
+      --card: #131f35;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #38bdf8;
+      --success: #4ade80;
+      --warning: #facc15;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, sans-serif; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.18), transparent 45%), var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: rgba(15, 23, 42, 0.96);
+      border-left: 1px solid var(--border);
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      margin-bottom: 6px;
+    }
+
+    .logo-svg { width: 46px; height: 46px; flex-shrink: 0; }
+    .brand-text { text-align: right; }
+    .brand-title { font-size: 1.25rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+    .role-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .role-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .role-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .role-pill.leader {
+      background: rgba(74, 222, 128, 0.16);
+      color: var(--success);
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+
+    .nav-link {
+      display: block;
+      text-decoration: none;
+      color: #cbd5e1;
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .main {
+      flex: 1;
+      padding: 28px;
+      max-width: 1140px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 70%);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-banner h1 { font-size: 1.65rem; margin-bottom: 6px; }
+    .hero-banner p { color: #cbd5e1; font-size: 0.95rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 22px;
+      scroll-margin-top: 20px;
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.28);
+    }
+
+    h2 { font-size: 1.3rem; margin-bottom: 8px; }
+    p.muted { color: var(--muted); font-size: 0.92rem; line-height: 1.6; margin-bottom: 14px; }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+    .btn.small { padding: 7px 12px; font-size: 0.82rem; border-radius: 8px; }
+
+    .btn.secondary {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .btn.danger {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .leader-only { display: none; }
+    body.is-leader .leader-only { display: block; }
+    body.is-leader .leader-only-inline { display: inline-flex; }
+    .leader-only-inline { display: none; }
+
+    iframe {
+      width: 100%;
+      height: 590px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .event-hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 12px;
+    }
+
+    .event-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge { background: rgba(74, 222, 128, 0.18); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.45); padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+    .event-title { font-size: 1.85rem; color: #fff; margin-bottom: 14px; }
+    .event-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+    .meta { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 12px; padding: 15px; }
+    .meta span { display: block; color: var(--muted); font-size: 0.84rem; margin-bottom: 6px; }
+    .meta strong { color: #f8fafc; font-size: 1.08rem; }
+
+    .editor-panel {
+      margin-top: 16px;
+      background: var(--panel);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    textarea { margin-bottom: 12px; }
+
+    .feedback-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .feedback-item { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .feedback-item header { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 0.9rem; }
+    .rating { color: var(--warning); font-weight: 700; }
+
+    .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .arch-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .arch-box h3 { color: var(--accent); font-size: 1rem; margin-bottom: 6px; }
+
+    .status { color: var(--accent); font-size: 0.92rem; line-height: 1.6; margin-top: 8px; }
+    .status.success { color: var(--success); }
+    .status.error { color: var(--danger); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal h3 { margin-bottom: 8px; font-size: 1.2rem; }
+
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
+      .brand, .role-box { width: 100%; }
+      .nav-link { font-size: 0.85rem; padding: 9px 12px; }
+      .main { padding: 18px; }
+      iframe { height: 520px; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار ClubFlow">
+        <defs>
+          <linearGradient id="cfGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#2563eb" />
+          </linearGradient>
+        </defs>
+        <rect x="4" y="4" width="56" height="56" rx="16" fill="#0f172a" stroke="url(#cfGrad)" stroke-width="2.5" />
+        <path d="M41 21.5A14 14 0 1 0 41 42.5" stroke="url(#cfGrad)" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M31 24L44 32L31 40V24Z" fill="#38bdf8" />
+        <circle cx="46" cy="18" r="3.5" fill="#4ade80" />
+      </svg>
+      <div class="brand-text">
+        <div class="brand-title">ClubFlow</div>
+        <div class="brand-sub">بوابة الأعضاء والفعاليات</div>
+      </div>
+    </div>
+
+    <div class="role-box">
+      <div class="role-status">
+        <span>الوضع الحالي:</span>
+        <span id="rolePill" class="role-pill">عضو</span>
+      </div>
+      <button type="button" id="leaderLoginBtn" class="btn secondary small" onclick="openLeaderModal()">🔐 وضع الليدرز</button>
+      <button type="button" id="leaderLogoutBtn" class="btn danger small leader-only-inline" onclick="logoutLeader()">تسجيل خروج الليدر</button>
+    </div>
+
+    <a class="nav-link" href="#sec-dashboard">📊 لوحة التحكم</a>
+    <a class="nav-link" href="#sec-event">📅 تفاصيل الفعالية</a>
+    <a class="nav-link" href="#sec-attendance">📝 التسجيل والحضور</a>
+    <a class="nav-link" href="#sec-join">🙋‍♂️ انضمام الأعضاء الجدد</a>
+    <a class="nav-link" href="#sec-feedback">⭐ الآراء والتقييمات</a>
+    <a class="nav-link leader-only" href="#sec-telegram">🤖 بوت التيليجرام (ليدرز)</a>
+    <a class="nav-link" href="#sec-arch">⚙️ بنية النظام</a>
+  </aside>
+
+  <main class="main">
+
+    <div class="hero-banner">
+      <div>
+        <h1>مرحباً بكِ في ClubFlow</h1>
+        <p>منصة النادي الموحّدة لتأكيد الحضور، استقبال الأعضاء الجدد، متابعة الفعاليات، ومشاركة التقييمات.</p>
+      </div>
+      <div class="actions" style="margin-bottom:0;">
+        <a class="btn" href="#sec-attendance">📝 تسجيل الحضور</a>
+        <a class="btn secondary" href="#sec-join">🙋‍♂️ انضمام عضو جديد</a>
+      </div>
+    </div>
+
+    <section id="sec-dashboard" class="card">
+      <h2>📊 لوحة التحكم</h2>
+      <p class="muted">نظرة سريعة على أقسام المنصة وتحديث التقرير المباشر من n8n.</p>
+      <div class="actions">
+        <button type="button" class="btn" onclick="fetchReport()">🔄 تحديث البيانات</button>
+        <a class="btn secondary" href="#sec-event">📅 عرض الفعالية الحالية</a>
+        <a class="btn secondary" href="#sec-feedback">⭐ الآراء والتقييمات</a>
+      </div>
+      <div id="reportOutput" class="status">اضغطي على "تحديث البيانات" لجلب آخر الأرقام من n8n.</div>
+    </section>
+
+    <section id="sec-event" class="card">
+      <h2>📅 تفاصيل الفعالية</h2>
+      <p class="muted">معلومات الفعالية الحالية معروضة مباشرة داخل بوابة النادي.</p>
+      <div class="event-hero">
+        <div class="event-top">
+          <span id="evStatusBadge" class="badge">● نشطة</span>
+          <span id="evIdLabel">رقم الفعالية: #01</span>
+        </div>
+        <h3 id="evTitle" class="event-title">لقاء النادي التعريفي والورشة التقنية</h3>
+        <div class="event-grid">
+          <div class="meta"><span>📅 التاريخ</span><strong id="evDate">يُحدّد حسب جدول النادي</strong></div>
+          <div class="meta"><span>⏰ الوقت</span><strong id="evTime">14:00</strong></div>
+          <div class="meta"><span>📍 المكان</span><strong id="evLocation">قاعة المحاضرات — مقر النادي</strong></div>
+        </div>
+        <div class="actions" style="margin-bottom:0;">
+          <a class="btn" href="#sec-attendance">📝 سجّلي حضوركِ الآن</a>
+          <a class="btn secondary" href="#sec-join">🙋‍♂️ انضمام عضو جديد</a>
+        </div>
+      </div>
+
+      <div class="editor-panel leader-only">
+        <h3 style="margin-bottom:6px;font-size:1.05rem;color:var(--accent);">✏️ تعديل الفعالية (خاص بالليدرز)</h3>
+        <p class="muted" style="margin-bottom:12px;">يُحفظ التعديل فوراً في البطاقة أعلاه، ويُرسل أيضاً إلى n8n إذا كان مسار التحديث مفعّلاً.</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="editId">رقم الفعالية</label>
+            <input id="editId" type="text" placeholder="01" />
+          </div>
+          <div class="field">
+            <label for="editStatus">الحالة</label>
+            <select id="editStatus">
+              <option value="نشطة">نشطة</option>
+              <option value="قريباً">قريباً</option>
+              <option value="مكتملة">مكتملة</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editName">اسم الفعالية</label>
+            <input id="editName" type="text" placeholder="اسم الفعالية الجديدة" />
+          </div>
+          <div class="field">
+            <label for="editDate">التاريخ</label>
+            <input id="editDate" type="text" placeholder="مثال: الخميس 15 جانفي 2027" />
+          </div>
+          <div class="field">
+            <label for="editTime">الوقت</label>
+            <input id="editTime" type="text" placeholder="14:00" />
+          </div>
+          <div class="field">
+            <label for="editLocation">المكان</label>
+            <input id="editLocation" type="text" placeholder="القاعة أو مقر النادي" />
+          </div>
+        </div>
+        <div class="actions" style="margin-bottom:0;">
+          <button type="button" class="btn" onclick="saveEventEdits()">💾 حفظ التعديلات</button>
+          <button type="button" class="btn secondary" onclick="resetEventDefaults()">استعادة الافتراضي</button>
+        </div>
+        <div id="eventEditStatus" class="status"></div>
+      </div>
+    </section>
+
+    <section id="sec-attendance" class="card">
+      <h2>📝 التسجيل والحضور</h2>
+      <p class="muted">أكّدي حضوركِ في الفعالية الحالية مباشرة عبر الاستمارة أدناه.</p>
+      <div class="actions">
+        <a class="btn secondary" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSeUdnEZkeuw4MDFgL_Hkzh5V4GiPi3bhctKYbBFguwmg59ZoA/viewform?usp=header">فتح الاستمارة في تبويب جديد</a>
+      </div>
+      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSeUdnEZkeuw4MDFgL_Hkzh5V4GiPi3bhctKYbBFguwmg59ZoA/viewform?embedded=true"></iframe>
+    </section>
+
+    <section id="sec-join" class="card">
+      <h2>🙋‍♂️ انضمام الأعضاء الجدد</h2>
+      <p class="muted">استمارة المشاركة والانضمام إلى النادي للأعضاء الجدد.</p>
+      <div class="actions">
+        <a class="btn secondary" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSekGrGAgdCApSo_XVCY6b-xiN-ivUBK1Qeuo2L6GEY1DdDW-w/viewform?usp=header">فتح الاستمارة في تبويب جديد</a>
+      </div>
+      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSekGrGAgdCApSo_XVCY6b-xiN-ivUBK1Qeuo2L6GEY1DdDW-w/viewform?embedded=true"></iframe>
+    </section>
+
+    <section id="sec-feedback" class="card">
+      <h2>⭐ الآراء والتقييمات</h2>
+      <p class="muted">شاركنا رأيك وتقييمك بعد الفعالية، وتصفحي أحدث التعليقات المسجلة.</p>
+      <div class="actions">
+        <button type="button" class="btn" onclick="fetchFeedback()">🔄 جلب التعليقات</button>
+        <a class="btn secondary" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSc_l6wkIEW1vvvee7z8ij34mgjOFfzgd7kS_u6gprWbjLCoXw/viewform?usp=header">فتح الاستمارة في تبويب جديد</a>
+      </div>
+      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSc_l6wkIEW1vvvee7z8ij34mgjOFfzgd7kS_u6gprWbjLCoXw/viewform?embedded=true"></iframe>
+      <h3 style="margin-top:18px;font-size:1.1rem;">أحدث التقييمات المسجلة:</h3>
+      <div id="feedbackList" class="feedback-list">
+        <p class="muted">اضغطي على "جلب التعليقات" لعرض الآراء.</p>
+      </div>
+    </section>
+
+    <section id="sec-telegram" class="card leader-only">
+      <h2>🤖 بوت التيليجرام (خاص بالليدرز)</h2>
+      <p class="muted">أرسلي إشعاراً فورياً للأعضاء عبر n8n.</p>
+      <form onsubmit="event.preventDefault(); sendTelegram();">
+        <textarea id="tgMessage" rows="4" placeholder="اكتبي رسالتك هنا..."></textarea>
+        <div class="actions">
+          <button type="submit" class="btn">📨 إرسال إلى التيليجرام</button>
+          <a class="btn secondary" target="_blank" rel="noopener" href="https://zineblegh.app.n8n.cloud/webhook/clubflow-send-telegram">فحص رابط الإرسال</a>
+        </div>
+      </form>
+      <div id="tgStatus" class="status"></div>
+    </section>
+
+    <section id="sec-arch" class="card">
+      <h2>⚙️ بنية النظام (ClubFlow)</h2>
+      <p class="muted">تعمل المنصة عبر ربط الواجهة بـ Webhooks في n8n مع Google Sheets وGoogle Forms وبوت التيليجرام.</p>
+      <div class="arch-grid">
+        <div class="arch-box">
+          <h3>👥 واجهة الأعضاء</h3>
+          <p class="muted">عرض الفعالية، تأكيد الحضور، الانضمام، وإرسال وقراءة التقييمات.</p>
+        </div>
+        <div class="arch-box">
+          <h3>🔐 لوحة الليدرز</h3>
+          <p class="muted">تعديل تفاصيل الفعالية وإرسال إشعارات بوت التيليجرام بضغطة زر.</p>
+        </div>
+        <div class="arch-box">
+          <h3>⭐ التقييمات</h3>
+          <p class="muted">استمارة تقييم مدمجة + GET /clubflow-get-feedback لعرض الآراء.</p>
+        </div>
+        <div class="arch-box">
+          <h3>🤖 الإشعارات</h3>
+          <p class="muted">POST /clubflow-send-telegram مع تأكيد فوري من n8n.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="leaderModal" class="modal-backdrop" onclick="if (event.target === this) closeLeaderModal()">
+    <div class="modal">
+      <h3>🔐 دخول الليدرز</h3>
+      <p class="muted">أدخلي رمز الليدر لفتح تعديل الفعالية وإرسال إشعارات التيليجرام.</p>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="leaderPinInput">الرمز السري</label>
+        <input id="leaderPinInput" type="password" placeholder="أدخلي الرمز..." onkeydown="if (event.key === 'Enter') verifyLeaderPin();" />
+      </div>
+      <div class="actions" style="margin-bottom:0;">
+        <button type="button" class="btn" onclick="verifyLeaderPin()">دخول</button>
+        <button type="button" class="btn secondary" onclick="closeLeaderModal()">إلغاء</button>
+      </div>
+      <div id="leaderModalStatus" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_URL = "https://zineblegh.app.n8n.cloud/webhook";
+    const LEADER_PIN = "ClubFlow2026";
+    const EVENT_STORAGE_KEY = "clubflow_event_data_v1";
+    const LEADER_SESSION_KEY = "clubflow_is_leader";
+
+    const DEFAULT_EVENT = {
+      id: "01",
+      status: "نشطة",
+      name: "لقاء النادي التعريفي والورشة التقنية",
+      date: "يُحدّد حسب جدول النادي",
+      time: "14:00",
+      location: "قاعة المحاضرات — مقر النادي"
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function pickField(obj, patterns) {
+      if (!obj || typeof obj !== "object") return "";
+      const entries = Object.entries(obj);
+      for (const pat of patterns) {
+        const hit = entries.find(([k, v]) =>
+          v !== undefined && v !== null && String(v).trim() !== "" && pat.test(k.toLowerCase())
+        );
+        if (hit) return String(hit[1]).trim();
+      }
+      return "";
+    }
+
+    function getStoredEvent() {
+      try {
+        const raw = localStorage.getItem(EVENT_STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_EVENT };
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_EVENT, ...parsed };
+      } catch (_) {
+        return { ...DEFAULT_EVENT };
+      }
+    }
+
+    function renderEvent(ev) {
+      document.getElementById("evStatusBadge").textContent = `● ${ev.status}`;
+      document.getElementById("evIdLabel").textContent = `رقم الفعالية: #${ev.id}`;
+      document.getElementById("evTitle").textContent = ev.name;
+      document.getElementById("evDate").textContent = ev.date;
+      document.getElementById("evTime").textContent = ev.time;
+      document.getElementById("evLocation").textContent = ev.location;
+
+      document.getElementById("editId").value = ev.id;
+      document.getElementById("editStatus").value = ev.status;
+      document.getElementById("editName").value = ev.name;
+      document.getElementById("editDate").value = ev.date;
+      document.getElementById("editTime").value = ev.time;
+      document.getElementById("editLocation").value = ev.location;
+    }
+
+    async function saveEventEdits() {
+      const statusEl = document.getElementById("eventEditStatus");
+      const updated = {
+        id: document.getElementById("editId").value.trim() || DEFAULT_EVENT.id,
+        status: document.getElementById("editStatus").value || DEFAULT_EVENT.status,
+        name: document.getElementById("editName").value.trim() || DEFAULT_EVENT.name,
+        date: document.getElementById("editDate").value.trim() || DEFAULT_EVENT.date,
+        time: document.getElementById("editTime").value.trim() || DEFAULT_EVENT.time,
+        location: document.getElementById("editLocation").value.trim() || DEFAULT_EVENT.location
+      };
+
+      localStorage.setItem(EVENT_STORAGE_KEY, JSON.stringify(updated));
+      renderEvent(updated);
+      statusEl.className = "status success";
+      statusEl.textContent = "تم حفظ التعديلات في البوابة بنجاح.";
+
+      try {
+        const res = await fetch(`${BASE_URL}/clubflow-update-event`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updated)
+        });
+        if (res.ok) {
+          statusEl.textContent = `تم حفظ الفعالية محلياً وإرسالها إلى n8n (${new Date().toLocaleTimeString("ar-DZ")}).`;
+        }
+      } catch (_) {}
+    }
+
+    function resetEventDefaults() {
+      localStorage.removeItem(EVENT_STORAGE_KEY);
+      renderEvent(DEFAULT_EVENT);
+      const statusEl = document.getElementById("eventEditStatus");
+      statusEl.className = "status";
+      statusEl.textContent = "تمت استعادة البيانات الافتراضية للفعالية.";
+    }
+
+    function applyRoleUI(isLeader) {
+      document.body.classList.toggle("is-leader", isLeader);
+      const pill = document.getElementById("rolePill");
+      const loginBtn = document.getElementById("leaderLoginBtn");
+      if (isLeader) {
+        pill.textContent = "ليدر";
+        pill.classList.add("leader");
+        loginBtn.style.display = "none";
+      } else {
+        pill.textContent = "عضو";
+        pill.classList.remove("leader");
+        loginBtn.style.display = "inline-flex";
+      }
+    }
+
+    function openLeaderModal() {
+      document.getElementById("leaderModalStatus").textContent = "";
+      document.getElementById("leaderPinInput").value = "";
+      document.getElementById("leaderModal").classList.add("open");
+      setTimeout(() => document.getElementById("leaderPinInput").focus(), 50);
+    }
+
+    function closeLeaderModal() {
+      document.getElementById("leaderModal").classList.remove("open");
+    }
+
+    function verifyLeaderPin() {
+      const val = document.getElementById("leaderPinInput").value.trim();
+      const statusEl = document.getElementById("leaderModalStatus");
+      if (val === LEADER_PIN) {
+        sessionStorage.setItem(LEADER_SESSION_KEY, "1");
+        applyRoleUI(true);
+        closeLeaderModal();
+      } else {
+        statusEl.className = "status error";
+        statusEl.textContent = "الرمز غير صحيح، حاولي مرة أخرى.";
+      }
+    }
+
+    function logoutLeader() {
+      sessionStorage.removeItem(LEADER_SESSION_KEY);
+      applyRoleUI(false);
+    }
+
+    async function fetchReport() {
+      const out = document.getElementById("reportOutput");
+      out.className = "status";
+      out.textContent = "جاري جلب البيانات...";
+      try {
+        const res = await fetch(`${BASE_URL}/clubflow-report`, { cache: "no-store" });
+        const data = await res.text();
+        out.className = "status success";
+        out.textContent = `تم التحديث بنجاح (${new Date().toLocaleTimeString("ar-DZ")}): ${data}`;
+      } catch (_) {
+        out.className = "status error";
+        out.textContent = "تعذر الاتصال بـ clubflow-report حالياً.";
+      }
+    }
+
+    async function fetchFeedback() {
+      const list = document.getElementById("feedbackList");
+      list.innerHTML = `<p class="muted">جاري جلب التقييمات والتعليقات...</p>`;
+      try {
+        const res = await fetch(`${BASE_URL}/clubflow-get-feedback`, { cache: "no-store" });
+        const raw = await res.json();
+        const rows = Array.isArray(raw) ? raw : (raw?.data || [raw]);
+        if (!rows.length) {
+          list.innerHTML = `<p class="muted">لا توجد تقييمات مسجلة حالياً.</p>`;
+          return;
+        }
+        list.innerHTML = rows.map(f => {
+          const emailVal = escapeHtml(pickField(f, [/email/, /mail/, /بريد/, /name/]) || "مشارك");
+          const ratingVal = escapeHtml(pickField(f, [/rating/, /note/, /score/, /تقييم/]) || "-");
+          const commentVal = escapeHtml(pickField(f, [/comment/, /suggestion/, /feedback/, /تعليق/, /رأي/]) || "بدون تعليق إضافي");
+          return `<div class="feedback-item"><header><span>${emailVal}</span><span class="rating">⭐ ${ratingVal}/5</span></header><p>${commentVal}</p></div>`;
+        }).join("");
+      } catch (_) {
+        list.innerHTML = `<p class="muted">حدث خطأ أثناء جلب التقييمات من n8n.</p>`;
+      }
+    }
+
+    async function sendTelegram() {
+      const input = document.getElementById("tgMessage");
+      const status = document.getElementById("tgStatus");
+      const msg = input.value.trim();
+      if (!msg) {
+        status.className = "status error";
+        status.textContent = "اكتبي نص الرسالة أولاً.";
+        return;
+      }
+
+      const url = `${BASE_URL}/clubflow-send-telegram`;
+      status.className = "status";
+      status.textContent = "جاري الإرسال...";
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: msg })
+        });
+        if (res.ok) {
+          let confirmText = "تم إرسال الرسالة بنجاح إلى التيليجرام!";
+          try {
+            const data = await res.json();
+            if (data && data.status) confirmText = data.status;
+          } catch (_) {}
+          status.className = "status success";
+          status.textContent = `${confirmText} (${new Date().toLocaleTimeString("ar-DZ")})`;
+          input.value = "";
+          return;
+        }
+        status.className = "status error";
+        status.textContent = `تعذر الإرسال (رمز الاستجابة: ${res.status}).`;
+      } catch (_) {
+        status.className = "status error";
+        status.textContent = "تعذر الاتصال بـ n8n. تأكدي من تفعيل الـ Workflow وإضافة Access-Control-Allow-Origin: *";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderEvent(getStoredEvent());
+      applyRoleUI(sessionStorage.getItem(LEADER_SESSION_KEY) === "1");
+    });
+  </script>
+</body>
+</html>
